@@ -1,0 +1,303 @@
+@font-face {
+  font-family: "Barlow Semi Condensed";
+  src: url("fonts/barlow-semi-condensed-500.woff2") format("woff2");
+  font-weight: 500;
+}
+@font-face {
+  font-family: "Barlow Semi Condensed";
+  src: url("fonts/barlow-semi-condensed-600.woff2") format("woff2");
+  font-weight: 600;
+}
+
+:root {
+  color-scheme: light dark;
+  /* Solder mask, aluminium, high-voltage yellow. Yellow marks what is switched, nothing else. */
+  --panel: #0d2226;
+  --panel-text: #e3e7e6;
+  --panel-muted: #9db3b3;
+  --panel-off: #2c474b;
+  --accent: #ffe23d;
+  --on-accent: #0d2226;
+  --ground: #e3e7e6;
+  --surface: #f7f9f8;
+  --text: #0d2226;
+  --muted: #46595b;
+  --line: #bfcac9;
+  --edge: #6f8484;
+  --error: #a3142e;
+  --focus: #0d2226;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --panel: #07171a;
+    --ground: #122a2e;
+    --surface: #1c393e;
+    --text: #e3e7e6;
+    --muted: #a6bcbb;
+    --line: #2c474b;
+    --edge: #7c9696;
+    --error: #ff9fac;
+    --focus: #ffe23d;
+  }
+}
+
+* { box-sizing: border-box; margin: 0; }
+[hidden] { display: none !important; }
+
+body {
+  min-width: 360px;
+  max-width: 480px;
+  margin-inline: auto;
+  background: var(--ground);
+  color: var(--text);
+  font: 500 15px/1.4 "Barlow Semi Condensed", "Bahnschrift", "Segoe UI", sans-serif;
+}
+
+button, input, select { font: inherit; color: inherit; }
+button, select, label:has(input[type="radio"]) { cursor: pointer; }
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+:focus-visible,
+label:has(:focus-visible) span {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* ---- Current site ---- */
+
+.panel {
+  padding: 16px 16px 40px;
+  background: var(--panel);
+  color: var(--panel-text);
+}
+
+h1 {
+  overflow: hidden;
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* One second of animation, one bar per frame. */
+.strip {
+  display: grid;
+  grid-template-columns: repeat(60, 4px);
+  gap: 2px;
+  justify-content: center;
+  height: 24px;
+  margin: 12px -16px;
+}
+.strip i {
+  position: relative;
+  background: var(--panel-off);
+}
+.strip i::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--accent);
+  transform: scaleY(0);
+  transform-origin: bottom;
+  transition: transform 140ms ease-out;
+  transition-delay: calc(var(--i) * 1ms);
+}
+.strip i.on::after { transform: none; }
+
+#status { font-variant-numeric: tabular-nums; }
+#source, #stale { color: var(--panel-muted); }
+.panel button { color: var(--panel-text); }
+.panel button:focus-visible { outline-color: var(--accent); }
+
+/* ---- Allow, Limit, Block ---- */
+
+fieldset { min-width: 0; padding: 0; border: 0; }
+
+fieldset input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.switch {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin: -24px 16px 0;
+  padding: 4px;
+  border-radius: 8px;
+  background: var(--surface);
+  box-shadow: 0 0 0 1px var(--edge), 0 2px 3px rgb(7 23 26 / 0.22), 0 8px 20px rgb(7 23 26 / 0.16);
+}
+.switch::before {
+  content: "";
+  position: absolute;
+  inset: 4px auto 4px 4px;
+  width: calc((100% - 8px) / 3);
+  border-radius: 4px;
+  background: var(--accent);
+  box-shadow: inset 0 0 0 1px rgb(7 23 26 / 0.35);
+  transform: translateX(calc(var(--position, 0) * 100%));
+}
+.switch.ready::before { transition: transform 160ms cubic-bezier(0.3, 1.2, 0.5, 1); }
+.switch span {
+  position: relative;
+  display: block;
+  border-radius: 4px;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 44px;
+  text-align: center;
+}
+.switch :checked + span { color: var(--on-accent); }
+.switch:disabled { opacity: 0.55; }
+.switch:disabled::before { visibility: hidden; }
+.switch:disabled :checked + span { color: inherit; }
+.switch:disabled label { cursor: not-allowed; }
+
+.rates {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 16px 16px 0;
+}
+.rates legend { float: left; margin-right: auto; padding: 0; }
+.rates span {
+  display: block;
+  min-width: 44px;
+  border-radius: 4px;
+  line-height: 32px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  box-shadow: inset 0 0 0 1px var(--edge);
+}
+.rates :checked + span {
+  background: var(--text);
+  color: var(--ground);
+  font-weight: 600;
+}
+
+@media (hover: hover) {
+  .switch:enabled :not(:checked) + span:hover,
+  .rates :not(:checked) + span:hover { background: color-mix(in srgb, var(--text) 10%, transparent); }
+}
+label:active span { transform: scale(0.97); }
+
+/* ---- Lists ---- */
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.everywhere {
+  justify-content: space-between;
+  margin: 16px 16px 0;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--line);
+}
+.everywhere label, h2 { font-size: 15px; font-weight: 600; }
+
+.sites { padding: 16px; }
+
+select, #add-site, #add button {
+  height: 36px;
+  border: 1px solid var(--edge);
+  border-radius: 4px;
+  background: var(--surface);
+}
+select { padding-inline: 8px; }
+
+#add {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+#add-site {
+  flex: 1;
+  min-width: 0;
+  padding-inline: 12px;
+}
+#add-site::placeholder { color: var(--muted); opacity: 1; }
+#add button {
+  padding-inline: 16px;
+  border-color: transparent;
+  background: var(--text);
+  color: var(--ground);
+  font-weight: 600;
+}
+#add button:active, .remove:active { transform: scale(0.97); }
+
+.error { margin-top: 4px; color: var(--error); }
+
+ul {
+  max-height: 134px;
+  margin-top: 8px;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+  scrollbar-width: thin;
+}
+li { padding-block: 4px; }
+li + li { border-top: 1px solid var(--line); }
+.name {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.remove {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: var(--muted);
+}
+.remove svg { width: 16px; fill: none; stroke: currentColor; stroke-width: 1.75; }
+
+@media (hover: hover) {
+  .remove:hover { background: color-mix(in srgb, var(--text) 10%, transparent); color: var(--text); }
+  #add button:hover { background: color-mix(in srgb, var(--text) 86%, var(--ground)); }
+  select:hover { border-color: var(--text); }
+}
+
+#empty, #undo { margin-top: 8px; color: var(--muted); }
+#undo button { color: var(--text); }
+#undo button, #stale button {
+  min-height: 24px;
+  border: 0;
+  padding: 0;
+  background: none;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 8px 16px 12px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 13px;
+}
+#shortcut { white-space: nowrap; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { transition: none !important; }
+}

@@ -1,0 +1,15 @@
+{
+  "name": "absolute-gpu-control",
+  "version": "4.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test --test-concurrency=1 test/*.test.mjs",
+    "compare": "node test/compare.mjs",
+    "icons": "node design/render-icons.mjs",
+    "screenshots": "node design/screenshots.mjs"
+  },
+  "devDependencies": {
+    "playwright": "1.65.2"
+  }
+}
