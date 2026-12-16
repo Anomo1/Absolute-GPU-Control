@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Absolute GPU Control</title>
+    <link rel="icon" href="../icons/32.png">
+    <link rel="stylesheet" href="popup.css">
+    <script type="module" src="popup.js"></script>
+  </head>
+  <body>
+    <main>
+      <section class="panel" aria-labelledby="site">
+        <h1 id="site">&nbsp;</h1>
+        <div class="strip" id="strip" aria-hidden="true"></div>
+        <p id="status" role="status">&nbsp;</p>
+        <p id="source" hidden></p>
+        <p id="stale" hidden>Page looks wrong? <button type="button">Reload it</button></p>
+      </section>
+
+      <fieldset class="switch" id="mode">
+        <legend class="sr-only">3D on this site</legend>
+        <label><input type="radio" name="mode" value="allow"><span>Allow</span></label>
+        <label><input type="radio" name="mode" value="limit"><span>Limit</span></label>
+        <label><input type="radio" name="mode" value="block"><span>Block</span></label>
+      </fieldset>
+
+      <fieldset class="rates" id="rates" hidden>
+        <legend>Frames per second</legend>
+        <label><input type="radio" name="rate" value="60"><span>60</span></label>
+        <label><input type="radio" name="rate" value="30"><span>30</span></label>
+        <label><input type="radio" name="rate" value="15"><span>15</span></label>
+        <label><input type="radio" name="rate" value="5"><span>5</span></label>
+      </fieldset>
+
+      <div class="row everywhere">
+        <label for="everywhere">All other sites</label>
+        <select id="everywhere"></select>
+      </div>
+
+      <section class="sites" aria-labelledby="sites-title">
+        <h2 id="sites-title">Your sites</h2>
+        <form id="add" novalidate>
+          <label class="sr-only" for="add-site">Site to block</label>
+          <input id="add-site" type="text" placeholder="example.com" autocomplete="off"
+            autocapitalize="off" spellcheck="false" aria-describedby="add-error">
+          <button type="submit">Block site</button>
+        </form>
+        <p id="add-error" class="error" role="alert" hidden></p>
+        <ul id="rules"></ul>
+        <p id="empty" hidden>No sites yet. Pick Limit or Block above, or add one here.</p>
+        <p id="undo" role="status" hidden><span></span> <button type="button">Undo</button></p>
+      </section>
+    </main>
+
+    <footer>
+      <span id="gpu"></span>
+      <span id="shortcut"></span>
+    </footer>
+
+    <template id="rule">
+      <li class="row">
+        <span class="name"></span>
+        <select></select>
+        <button type="button" class="remove">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>
+        </button>
+      </li>
+    </template>
+  </body>
+</html>

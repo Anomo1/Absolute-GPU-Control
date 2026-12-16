@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16">
+  <title>Absolute GPU Control, drawn on a 16 pixel grid</title>
+  <rect width="16" height="16" rx="3" fill="#0d2226"/>
+  <g fill="#ffe23d">
+    <path d="M3 3H5V2H7V3H9V2H11V3H11.5L3 11.5V11H2V9H3V7H2V5H3Z"/>
+    <path d="M13 13H11V14H9V13H7V14H5V13H4.5L13 4.5V5H14V7H13V9H14V11H13Z"/>
+  </g>
+</svg>

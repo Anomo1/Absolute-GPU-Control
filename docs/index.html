@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Absolute GPU Control: block WebGL or limit FPS on one website</title>
+  <meta name="description" content="Free extension for Chrome, Edge, Brave and Opera that blocks WebGL and WebGPU, or limits the frame rate, on the websites you choose.">
+  <link rel="canonical" href="https://anomo1.github.io/Absolute-GPU-Control/">
+  <link rel="icon" href="icon.png">
+  <meta property="og:title" content="Absolute GPU Control">
+  <meta property="og:description" content="Turn a website's 3D down, or off. One site at a time.">
+  <meta property="og:image" content="https://anomo1.github.io/Absolute-GPU-Control/banner.png">
+  <meta property="og:url" content="https://anomo1.github.io/Absolute-GPU-Control/">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "SoftwareApplication", "name": "Absolute GPU Control", "softwareVersion": "4.1.0", "applicationCategory": "BrowserApplication", "operatingSystem": "Windows, macOS, Linux, ChromeOS", "browserRequirements": "Chromium 119 or newer: Chrome, Edge, Brave, Opera, Opera GX", "description": "Free browser extension that blocks WebGL and WebGPU, or limits the frame rate, on the websites you choose.", "url": "https://anomo1.github.io/Absolute-GPU-Control/", "downloadUrl": "https://github.com/Anomo1/Absolute-GPU-Control/releases/latest/download/absolute-gpu-control.zip", "sameAs": "https://github.com/Anomo1/Absolute-GPU-Control", "image": "https://anomo1.github.io/Absolute-GPU-Control/banner.png", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How do I disable WebGL on one website only?", "acceptedAnswer": {"@type": "Answer", "text": "Install Absolute GPU Control, open the website and choose Block. WebGL and WebGPU are then refused on that site and its subdomains, and keep working everywhere else. Chrome itself only has switches for the whole browser."}}, {"@type": "Question", "name": "How do I limit the frame rate (FPS) of a website?", "acceptedAnswer": {"@type": "Answer", "text": "Choose Limit and pick 60, 30, 15 or 5 frames a second. The site keeps working and draws less often. It works on pages that animate with requestAnimationFrame, as most do."}}, {"@type": "Question", "name": "A website uses too much GPU or makes my fans loud. What can I do?", "acceptedAnswer": {"@type": "Answer", "text": "Start with Limit at 30. If the 3D is only decoration, choose Block. Both work at once, without reloading the page."}}, {"@type": "Question", "name": "How do I block 3D everywhere except on a few sites?", "acceptedAnswer": {"@type": "Answer", "text": "Set All other sites to Block, then open each site you trust and choose Allow."}}, {"@type": "Question", "name": "Is this the same as turning off hardware acceleration?", "acceptedAnswer": {"@type": "Answer", "text": "No. Turning off hardware acceleration affects every site and moves the work to your processor. This extension stops or slows the 3D work itself, for the sites you choose. Video and page scrolling still use the GPU."}}, {"@type": "Question", "name": "Which browsers does it work in?", "acceptedAnswer": {"@type": "Answer", "text": "Chromium browsers from version 119: Chrome, Edge, Brave, Opera and Opera GX. It is tested in Chromium. Firefox and Safari are not supported."}}, {"@type": "Question", "name": "Is it free, and does it collect data?", "acceptedAnswer": {"@type": "Answer", "text": "It is free, the source is public, and it makes no network requests. Your settings stay in your browser."}}]}]}</script>
+  <style>
+    @font-face { font-family: Barlow; font-weight: 500; src: url("fonts/500.woff2"); font-display: swap; }
+    @font-face { font-family: Barlow; font-weight: 600; src: url("fonts/600.woff2"); font-display: swap; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #e3e7e6; color: #0d2226; font: 500 19px/1.55 Barlow, "Segoe UI", sans-serif; }
+    header { padding: clamp(32px, 6vw, 80px) 24px 160px; background: #0d2226; color: #e3e7e6; }
+    header > div, main { max-width: 860px; margin: 0 auto; }
+    header img { display: block; width: 72px; height: 72px; }
+    h1 { margin: 24px 0 16px; font-size: clamp(38px, 7vw, 68px); font-weight: 600; line-height: 1.02; text-wrap: balance; }
+    header p { max-width: 34em; margin: 0 0 28px; color: #b9c9c8; font-size: 21px; }
+    .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; }
+    .download { padding: 12px 24px; border-radius: 6px; background: #ffe23d; color: #0d2226; font-weight: 600; text-decoration: none; }
+    .download:active { transform: scale(0.98); }
+    a { color: inherit; text-underline-offset: 3px; }
+    a:focus-visible { outline: 3px solid #ffe23d; outline-offset: 3px; }
+    main a:focus-visible { outline-color: #0d2226; }
+    main { padding: 0 24px 64px; }
+    .demo { display: block; width: 100%; height: auto; margin-top: -112px; border-radius: 8px; box-shadow: 0 2px 6px rgb(7 23 26 / 0.3), 0 20px 50px rgb(7 23 26 / 0.3); }
+    h2 { margin: 64px 0 12px; font-size: 32px; font-weight: 600; line-height: 1.15; }
+    h3 { margin: 28px 0 4px; font-size: 21px; font-weight: 600; }
+    p, li { max-width: 38em; }
+    h3 + p { margin-top: 0; color: #35494c; }
+    dl { display: grid; grid-template-columns: auto 1fr; gap: 8px 24px; }
+    dt { font-weight: 600; }
+    dd { margin: 0; }
+    code { padding: 1px 6px; border-radius: 4px; background: #cfd8d7; font-size: 0.85em; }
+    footer { padding: 24px; border-top: 1px solid #bfcac9; text-align: center; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <img src="icon.png" alt="" width="72" height="72">
+      <h1>Turn a website&rsquo;s 3D down, or off</h1>
+      <p>Absolute GPU Control is a free browser extension that blocks WebGL and WebGPU, or limits the frame rate, on the websites you choose. For Chrome, Edge, Brave, Opera and Opera GX.</p>
+      <div class="actions">
+        <a class="download" href="https://github.com/Anomo1/Absolute-GPU-Control/releases/latest/download/absolute-gpu-control.zip">Download the extension</a>
+        <a href="https://github.com/Anomo1/Absolute-GPU-Control">Source on GitHub</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <img class="demo" src="demo.gif" width="900" height="600" alt="A bike shop with a spinning 3D wheel. The popup limits it to 5 frames a second, then blocks it, without a reload.">
+
+    <section>
+      <h2>Three settings, per site</h2>
+      <dl>
+        <dt>Allow</dt><dd>The extension does not touch the page.</dd>
+        <dt>Limit</dt><dd>Animation is held to 60, 30, 15 or 5 frames a second. The site still works.</dd>
+        <dt>Block</dt><dd>WebGL and WebGPU are refused, as on a computer without a usable GPU.</dd>
+      </dl>
+      <p>Changes apply while the page is open, so you keep what you were typing. Your settings stay in your browser.</p>
+    </section>
+
+    <section>
+      <h2>Install in a minute</h2>
+      <ol>
+        <li><a href="https://github.com/Anomo1/Absolute-GPU-Control/releases/latest/download/absolute-gpu-control.zip">Download the zip</a> and unpack it.</li>
+        <li>Open <code>chrome://extensions</code> and switch on <b>Developer mode</b>.</li>
+        <li>Choose <b>Load unpacked</b> and pick the unpacked folder.</li>
+      </ol>
+    </section>
+
+    <section>
+      <h2>Questions</h2>
+      <h3>How do I disable WebGL on one website only?</h3>
+      <p>Install Absolute GPU Control, open the website and choose Block. WebGL and WebGPU are then refused on that site and its subdomains, and keep working everywhere else. Chrome itself only has switches for the whole browser.</p>
+      <h3>How do I limit the frame rate (FPS) of a website?</h3>
+      <p>Choose Limit and pick 60, 30, 15 or 5 frames a second. The site keeps working and draws less often. It works on pages that animate with requestAnimationFrame, as most do.</p>
+      <h3>A website uses too much GPU or makes my fans loud. What can I do?</h3>
+      <p>Start with Limit at 30. If the 3D is only decoration, choose Block. Both work at once, without reloading the page.</p>
+      <h3>How do I block 3D everywhere except on a few sites?</h3>
+      <p>Set All other sites to Block, then open each site you trust and choose Allow.</p>
+      <h3>Is this the same as turning off hardware acceleration?</h3>
+      <p>No. Turning off hardware acceleration affects every site and moves the work to your processor. This extension stops or slows the 3D work itself, for the sites you choose. Video and page scrolling still use the GPU.</p>
+      <h3>Which browsers does it work in?</h3>
+      <p>Chromium browsers from version 119: Chrome, Edge, Brave, Opera and Opera GX. It is tested in Chromium. Firefox and Safari are not supported.</p>
+      <h3>Is it free, and does it collect data?</h3>
+      <p>It is free, the source is public, and it makes no network requests. Your settings stay in your browser.</p>
+      <p>More about its limits is in the <a href="https://github.com/Anomo1/Absolute-GPU-Control#what-it-cannot-do">readme</a>.</p>
+    </section>
+  </main>
+  <footer><a href="https://github.com/Anomo1/Absolute-GPU-Control">Absolute GPU Control on GitHub</a></footer>
+</body>
+</html>
